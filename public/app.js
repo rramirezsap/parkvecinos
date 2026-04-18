@@ -92,6 +92,7 @@ async function handleRegister(e) {
     });
     document.getElementById('reg-success').textContent = '¡Cuenta creada! Ya puedes ingresar.';
     showTab('login');
+    loadDeptDropdown(); // refrescar dropdown
   } catch (err) {
     document.getElementById('reg-error').textContent = err.message;
   } finally { btn.disabled = false; }
@@ -105,10 +106,36 @@ function logout() {
   document.getElementById('view-auth').classList.remove('hidden');
 }
 
-function showTab(tab) {
+async function showTab(tab) {
   document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i===0) === (tab==='login')));
   document.getElementById('form-login').classList.toggle('hidden', tab !== 'login');
   document.getElementById('form-register').classList.toggle('hidden', tab !== 'register');
+  if (tab === 'register') loadDeptDropdown();
+}
+
+async function loadDeptDropdown() {
+  const sel = document.getElementById('reg-dept');
+  if (sel.options.length > 1) return; // ya cargado
+  sel.innerHTML = '<option value="">Cargando...</option>';
+  try {
+    const depts = await api('GET', '/auth/available-depts');
+    sel.innerHTML = '<option value="">Selecciona tu departamento</option>';
+    let lastTower = null;
+    depts.forEach(d => {
+      if (d.tower !== lastTower) {
+        const group = document.createElement('optgroup');
+        group.label = `Torre ${d.tower === 'N' ? 'Norte' : 'Sur'}`;
+        sel.appendChild(group);
+        lastTower = d.tower;
+      }
+      const opt = document.createElement('option');
+      opt.value = d.id;
+      opt.textContent = d.id;
+      sel.lastChild.appendChild(opt);
+    });
+  } catch {
+    sel.innerHTML = '<option value="">Error al cargar</option>';
+  }
 }
 
 // ── INIT ──

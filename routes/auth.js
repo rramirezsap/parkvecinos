@@ -1,8 +1,19 @@
 const router = require('express').Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
-const { get, run } = require('../db');
+const { get, run, all } = require('../db');
 const { JWT_SECRET } = require('../auth');
+
+// Departamentos sin vecino registrado (para el dropdown de registro)
+router.get('/available-depts', async (req, res) => {
+  try {
+    const taken = await all(`SELECT dept FROM users WHERE role = 'vecino'`);
+    const takenSet = new Set(taken.map(u => u.dept));
+    const spots = await all(`SELECT id, tower, floor FROM spots ORDER BY tower, floor, id`);
+    const available = spots.filter(s => !takenSet.has(s.id));
+    res.json(available);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
 
 router.post('/register', async (req, res) => {
   try {
