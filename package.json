@@ -1,0 +1,17 @@
+{
+  "name": "parkvecinos",
+  "version": "1.0.0",
+  "description": "Comparte tu cajón con tus vecinos",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.7",
+    "jsonwebtoken": "^9.0.2",
+    "bcrypt": "^5.1.1",
+    "web-push": "^3.6.7",
+    "dotenv": "^16.4.5"
+  }
+}
