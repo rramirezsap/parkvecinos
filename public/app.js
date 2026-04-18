@@ -569,6 +569,7 @@ async function initPush() {
   const perm = await Notification.requestPermission();
   if (perm !== 'granted') return;
   const { key } = await api('GET', '/vapid-key');
+  if (!key) return;
   const sub = await swReg.pushManager.subscribe({
     userVisibleOnly: true,
     applicationServerKey: urlBase64ToUint8Array(key)

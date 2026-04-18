@@ -3,13 +3,18 @@ const webpush = require('web-push');
 const { all, get, run } = require('../db');
 const { requireAuth } = require('../auth');
 
-webpush.setVapidDetails(
-  'mailto:' + (process.env.VAPID_EMAIL || 'admin@parkvecinos.com'),
-  process.env.VAPID_PUBLIC_KEY,
-  process.env.VAPID_PRIVATE_KEY
-);
+function initVapid() {
+  if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) return false;
+  webpush.setVapidDetails(
+    'mailto:' + (process.env.VAPID_EMAIL || 'admin@parkvecinos.com'),
+    process.env.VAPID_PUBLIC_KEY,
+    process.env.VAPID_PRIVATE_KEY
+  );
+  return true;
+}
 
 async function pushToUser(userId, title, body) {
+  if (!initVapid()) return;
   const subs = await all('SELECT * FROM push_subscriptions WHERE user_id = ?', [userId]);
   const payload = JSON.stringify({ title, body });
   for (const s of subs) {
@@ -26,7 +31,9 @@ async function pushToUser(userId, title, body) {
 
 // VAPID public key
 router.get('/vapid-key', (req, res) => {
-  res.json({ key: process.env.VAPID_PUBLIC_KEY });
+  const key = process.env.VAPID_PUBLIC_KEY;
+  if (!key) return res.json({ key: null });
+  res.json({ key });
 });
 
 // Guardar suscripción push
