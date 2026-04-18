@@ -93,18 +93,20 @@ async function init() {
     console.log('250 cajones inicializados');
   }
 
-  // Seed superadmin
-  const admin = await get('SELECT id FROM users WHERE role = ?', ['superadmin']);
+  // Seed / actualizar superadmin
+  const email = process.env.ADMIN_EMAIL || 'admin@parkvecinos.com';
+  const pass  = process.env.ADMIN_PASSWORD || 'admin1234';
+  const hash  = await bcrypt.hash(pass, 10);
+  const admin = await get(`SELECT id FROM users WHERE role = 'superadmin'`);
   if (!admin) {
-    const email = process.env.ADMIN_EMAIL || 'admin@parkvecinos.com';
-    const pass  = process.env.ADMIN_PASSWORD || 'admin1234';
-    const hash  = await bcrypt.hash(pass, 10);
     await run(
       `INSERT INTO users (name, email, password_hash, dept, role, approved) VALUES ('Admin', ?, ?, 'ADMIN', 'superadmin', 1)`,
       [email, hash]
     );
-    console.log(`Superadmin creado: ${email} / ${pass}`);
+  } else {
+    await run(`UPDATE users SET password_hash = ?, email = ? WHERE role = 'superadmin'`, [hash, email]);
   }
+  console.log(`Superadmin listo: dept=ADMIN`);
 }
 
 module.exports = { db, all, get, run, init };
